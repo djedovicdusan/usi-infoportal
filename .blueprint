@@ -1,0 +1,56 @@
+created:
+    - app/Http/Controllers/CategoryController.php
+    - app/Http/Controllers/TagController.php
+    - app/Http/Controllers/ArticleController.php
+    - app/Http/Controllers/CommentController.php
+    - app/Http/Controllers/Api/ArticleController.php
+    - database/factories/CategoryFactory.php
+    - database/factories/TagFactory.php
+    - database/factories/ArticleFactory.php
+    - database/factories/CommentFactory.php
+    - database/migrations/2026_12_15_212001_create_categories_table.php
+    - database/migrations/2026_12_15_212002_create_tags_table.php
+    - database/migrations/2026_12_15_212003_create_articles_table.php
+    - database/migrations/2026_12_15_212004_create_comments_table.php
+    - database/migrations/2026_12_15_212005_create_article_tag_table.php
+    - app/Models/Category.php
+    - app/Models/Tag.php
+    - app/Models/Article.php
+    - app/Models/Comment.php
+    - app/Http/Requests/CategoryStoreRequest.php
+    - app/Http/Requests/CategoryUpdateRequest.php
+    - app/Http/Requests/TagStoreRequest.php
+    - app/Http/Requests/TagUpdateRequest.php
+    - app/Http/Requests/ArticleStoreRequest.php
+    - app/Http/Requests/ArticleUpdateRequest.php
+    - app/Http/Requests/CommentStoreRequest.php
+    - app/Http/Requests/CommentUpdateRequest.php
+    - app/Http/Requests/Api/ArticleStoreRequest.php
+    - app/Http/Requests/Api/ArticleUpdateRequest.php
+    - app/Http/Resources/Api/ArticleCollection.php
+    - app/Http/Resources/Api/ArticleResource.php
+    - resources/views/category/index.blade.php
+    - resources/views/category/create.blade.php
+    - resources/views/category/show.blade.php
+    - resources/views/category/edit.blade.php
+    - resources/views/tag/index.blade.php
+    - resources/views/tag/create.blade.php
+    - resources/views/tag/show.blade.php
+    - resources/views/tag/edit.blade.php
+    - resources/views/article/index.blade.php
+    - resources/views/article/create.blade.php
+    - resources/views/article/show.blade.php
+    - resources/views/article/edit.blade.php
+    - resources/views/comment/index.blade.php
+    - resources/views/comment/create.blade.php
+    - resources/views/comment/show.blade.php
+    - resources/views/comment/edit.blade.php
+updated:
+    - routes/api.php
+    - routes/web.php
+models:
+    User: { name: string, email: string, email_verified_at: 'timestamp nullable', password: string, remember_token: 'string:100 nullable' }
+    Category: { name: 'string:100 unique', description: 'text nullable', relationships: { hasMany: Article } }
+    Tag: { name: 'string:100 unique', relationships: { belongsToMany: Article } }
+    Article: { title: 'string:200', lead: 'text nullable', body: longtext, source_url: 'string nullable', status: 'enum:draft,in_review,published,archived default:draft', published_at: 'timestamp nullable', views: 'unsignedInteger default:0', category_id: 'id foreign:categories', author_id: 'id foreign:users', editor_id: 'id nullable foreign:users', relationships: { belongsToMany: Tag, hasMany: Comment } }
+    Comment: { body: text, is_approved: 'boolean default:false', article_id: 'id foreign:articles', user_id: 'id foreign:users' }

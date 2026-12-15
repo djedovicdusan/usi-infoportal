@@ -1,0 +1,44 @@
+models:
+  Category:
+    name: string:100 unique
+    description: text nullable
+    relationships:
+      hasMany: Article
+
+  Tag:
+    name: string:100 unique
+    relationships:
+      belongsToMany: Article
+
+  Article:
+    title: string:200
+    lead: text nullable
+    body: longtext
+    source_url: string nullable
+    status: enum:draft,in_review,published,archived default:draft
+    published_at: timestamp nullable
+    views: unsignedInteger default:0
+    category_id: id foreign:categories
+    author_id: id foreign:users
+    editor_id: id nullable foreign:users
+    relationships:
+      belongsToMany: Tag
+      hasMany: Comment
+
+  Comment:
+    body: text
+    is_approved: boolean default:false
+    article_id: id foreign:articles
+    user_id: id foreign:users
+
+controllers:
+  Category:
+    resource
+  Tag:
+    resource
+  Article:
+    resource
+  Comment:
+    resource
+  Api\Article:
+    resource: api
