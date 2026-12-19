@@ -25,6 +25,11 @@
                             Na pregledu
                         </x-nav-link>
                     @endcan
+                    @can('moderate-comments')
+                        <x-nav-link :href="route('comments.index')" :active="request()->routeIs('comments.*')">
+                            Komentari
+                        </x-nav-link>
+                    @endcan
                 </div>
 
             </div>
@@ -104,6 +109,11 @@
             @can('publish-articles')
                 <x-responsive-nav-link :href="route('articles.review')" :active="request()->routeIs('articles.review')">
                     Na pregledu
+                </x-responsive-nav-link>
+            @endcan
+            @can('moderate-comments')
+                <x-responsive-nav-link :href="route('comments.index')" :active="request()->routeIs('comments.*')">
+                    Komentari
                 </x-responsive-nav-link>
             @endcan
 

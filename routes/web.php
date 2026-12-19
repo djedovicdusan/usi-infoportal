@@ -43,6 +43,12 @@ Route::middleware('auth')->prefix('redakcija')->group(function () {
         Route::patch('clanci/{article}/vrati', [ArticleController::class, 'returnToDraft'])->name('articles.return');
         Route::patch('clanci/{article}/arhiviraj', [ArticleController::class, 'archive'])->name('articles.archive');
     });
+
+    // UC4: moderacija komentara, samo urednik
+    Route::middleware('can:moderate-comments')->group(function () {
+        Route::resource('komentari', CommentController::class)->parameters(['komentari' => 'comment'])->names('comments')->only(['index', 'destroy']);
+        Route::patch('komentari/{comment}/odobri', [CommentController::class, 'approve'])->name('comments.approve');
+    });
 });
 
 require __DIR__.'/auth.php';
