@@ -1,7 +1,23 @@
-{{--
-    @extends('layouts.app')
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Izmena članka
+        </h2>
+    </x-slot>
 
-    @section('content')
-        article.edit template
-    @endsection
---}}
+    <div class="py-8">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <form method="POST" action="{{ route('articles.update', $article) }}" class="p-6 bg-white shadow sm:rounded-lg space-y-6">
+                @csrf
+                @method('PUT')
+
+                @include('article.partials.form')
+
+                <div class="flex items-center gap-4">
+                    <x-primary-button>Sačuvaj</x-primary-button>
+                    <a href="{{ route('articles.show', $article) }}" class="text-sm text-gray-600 hover:underline">Odustani</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-app-layout>

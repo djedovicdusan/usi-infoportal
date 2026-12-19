@@ -71,4 +71,13 @@ class Article extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Nacrt sme na pregled tek kad ima naslov, tekst i kategoriju
+    public function canBeSubmitted(): bool
+    {
+        return $this->status === 'draft'
+            && filled($this->title)
+            && filled($this->body)
+            && $this->category_id !== null;
+    }
 }
