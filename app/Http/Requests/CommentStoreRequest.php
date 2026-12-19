@@ -20,10 +20,7 @@ class CommentStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required', 'string'],
-            'is_approved' => ['required'],
-            'article_id' => ['required', 'integer', 'exists:articles,id'],
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'body' => ['required', 'string', 'min:2', 'max:1000'],
         ];
     }
 }

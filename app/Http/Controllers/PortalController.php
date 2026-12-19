@@ -30,9 +30,14 @@ class PortalController extends Controller
     }
 
     // Stranica clanka: samo objavljen clanak, sa odobrenim komentarima
-    public function show(Article $article): View
+    public function show(Request $request, Article $article): View
     {
         abort_unless($article->status === 'published', 404);
+
+        // Gost se posle prijave vraca na ovaj clanak (UC3, alternativni tok)
+        if (! $request->user()) {
+            redirect()->setIntendedUrl(route('portal.show', $article));
+        }
 
         $article->increment('views');
 
