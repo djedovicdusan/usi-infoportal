@@ -71,4 +71,22 @@ class Article extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Nacrt sme na pregled tek kad ima naslov, tekst i kategoriju
+    public function canBeSubmitted(): bool
+    {
+        return $this->status === 'draft'
+            && filled($this->title)
+            && filled($this->body)
+            && $this->category_id !== null;
+    }
+
+    // UC2: objava upisuje status, urednika i datum objave (dijagram sekvenci, poruka 11)
+    public function publish(User $editor): void
+    {
+        $this->status = 'published';
+        $this->editor_id = $editor->id;
+        $this->published_at = now();
+        $this->save();
+    }
 }
