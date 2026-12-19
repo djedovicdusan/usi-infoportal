@@ -92,4 +92,48 @@ class ArticleController extends Controller
 
         return redirect()->route('articles.show', $article)->with('poruka', 'Članak je poslat na pregled');
     }
+
+    // UC2, korak 2: lista „Na pregledu” (dijagram sekvenci, poruke 2-4)
+    public function review(Request $request): View
+    {
+        return view('article.review', [
+            'articles' => Article::with(['author', 'category'])->where('status', 'in_review')->latest('updated_at')->get(),
+        ]);
+    }
+
+    // UC2, korak 6: objava (dijagram sekvenci, poruke 10-14)
+    public function publish(Request $request, Article $article): RedirectResponse
+    {
+        if ($article->status !== 'in_review') {
+            return redirect()->route('articles.review')->with('greska', 'Članak više nije na pregledu');
+        }
+
+        $article->publish($request->user());
+
+        return redirect()->route('articles.show', $article)->with('poruka', 'Članak je objavljen');
+    }
+
+    // UC2, alternativni tok: vracanje na doradu (na pregledu -> nacrt)
+    public function returnToDraft(Request $request, Article $article): RedirectResponse
+    {
+        if ($article->status !== 'in_review') {
+            return redirect()->route('articles.review')->with('greska', 'Članak više nije na pregledu');
+        }
+
+        $article->update(['status' => 'draft']);
+
+        return redirect()->route('articles.review')->with('poruka', 'Članak je vraćen na doradu');
+    }
+
+    // Objavljen -> arhiviran (dijagram stanja)
+    public function archive(Request $request, Article $article): RedirectResponse
+    {
+        if ($article->status !== 'published') {
+            return redirect()->route('articles.show', $article)->with('greska', 'Arhivira se samo objavljen članak');
+        }
+
+        $article->update(['status' => 'archived']);
+
+        return redirect()->route('articles.show', $article)->with('poruka', 'Članak je arhiviran');
+    }
 }

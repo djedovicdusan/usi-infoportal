@@ -80,4 +80,13 @@ class Article extends Model
             && filled($this->body)
             && $this->category_id !== null;
     }
+
+    // UC2: objava upisuje status, urednika i datum objave (dijagram sekvenci, poruka 11)
+    public function publish(User $editor): void
+    {
+        $this->status = 'published';
+        $this->editor_id = $editor->id;
+        $this->published_at = now();
+        $this->save();
+    }
 }

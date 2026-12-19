@@ -20,6 +20,34 @@
                     </form>
                 @endcan
 
+                {{-- UC2, korak 4: urednik vidi Objavi, Vrati na doradu i Izmeni --}}
+                @if ($article->status === 'in_review')
+                    @can('publish-articles')
+                        <form method="POST" action="{{ route('articles.publish', $article) }}">
+                            @csrf
+                            @method('PATCH')
+                            <x-primary-button>Objavi</x-primary-button>
+                        </form>
+                        <form method="POST" action="{{ route('articles.return', $article) }}">
+                            @csrf
+                            @method('PATCH')
+                            <x-secondary-button type="submit">Vrati na doradu</x-secondary-button>
+                        </form>
+                    @endcan
+                @endif
+
+                {{-- Objavljen clanak: urednik ga arhivira, a autor i urednik ga otvaraju na portalu --}}
+                @if ($article->status === 'published')
+                    @can('publish-articles')
+                        <form method="POST" action="{{ route('articles.archive', $article) }}">
+                            @csrf
+                            @method('PATCH')
+                            <x-secondary-button type="submit">Arhiviraj</x-secondary-button>
+                        </form>
+                    @endcan
+                    <a href="{{ route('portal.show', $article) }}" class="text-sm text-indigo-600 hover:underline">Pogledaj na portalu</a>
+                @endif
+
                 @can('update-article', $article)
                     <a href="{{ route('articles.edit', $article) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">
                         Izmeni
