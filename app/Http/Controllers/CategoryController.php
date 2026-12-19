@@ -13,32 +13,23 @@ class CategoryController extends Controller
 {
     public function index(Request $request): View
     {
-        $categories = Category::all();
-
         return view('category.index', [
-            'categories' => $categories,
+            'categories' => Category::withCount('articles')->orderBy('name')->get(),
         ]);
     }
 
     public function create(Request $request): View
     {
-        return view('category.create');
+        return view('category.create', [
+            'category' => new Category,
+        ]);
     }
 
     public function store(CategoryStoreRequest $request): RedirectResponse
     {
-        $category = Category::create($request->validated());
+        Category::create($request->validated());
 
-        $request->session()->flash('category.id', $category->id);
-
-        return redirect()->route('categories.index');
-    }
-
-    public function show(Request $request, Category $category): View
-    {
-        return view('category.show', [
-            'category' => $category,
-        ]);
+        return redirect()->route('categories.index')->with('poruka', 'Kategorija je dodata');
     }
 
     public function edit(Request $request, Category $category): View
@@ -52,15 +43,18 @@ class CategoryController extends Controller
     {
         $category->update($request->validated());
 
-        $request->session()->flash('category.id', $category->id);
-
-        return redirect()->route('categories.index');
+        return redirect()->route('categories.index')->with('poruka', 'Kategorija je sačuvana');
     }
 
+    // Kategorija sa clancima se ne brise: strani kljuc category_id nema cascade
     public function destroy(Request $request, Category $category): RedirectResponse
     {
+        if ($category->articles()->exists()) {
+            return redirect()->route('categories.index')->with('greska', 'Kategorija ima članke i ne može da se obriše');
+        }
+
         $category->delete();
 
-        return redirect()->route('categories.index');
+        return redirect()->route('categories.index')->with('poruka', 'Kategorija je obrisana');
     }
 }

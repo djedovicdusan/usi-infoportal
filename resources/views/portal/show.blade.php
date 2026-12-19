@@ -53,6 +53,22 @@
                 @empty
                     <p class="text-gray-600">Još nema komentara</p>
                 @endforelse
+
+                @auth
+                    <form method="POST" action="{{ route('comments.store', $article) }}" class="border-t border-gray-100 pt-4 space-y-2">
+                        @csrf
+                        <x-input-label for="body" value="Vaš komentar" />
+                        <textarea id="body" name="body" rows="3" class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('body') }}</textarea>
+                        <x-input-error :messages="$errors->get('body')" />
+                        <x-primary-button>Pošalji komentar</x-primary-button>
+                    </form>
+                @else
+                    {{-- UC3, alternativni tok: gost umesto forme vidi poruku i link za prijavu --}}
+                    <p class="border-t border-gray-100 pt-4 text-gray-700">
+                        Prijavite se da biste komentarisali.
+                        <a href="{{ route('login') }}" class="text-indigo-600 hover:underline">Prijava</a>
+                    </p>
+                @endauth
             </section>
         </div>
     </div>
