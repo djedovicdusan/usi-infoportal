@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 // Javni deo: naslovna i stranica clanka (vide ih i gosti)
@@ -42,6 +44,10 @@ Route::middleware('auth')->prefix('redakcija')->group(function () {
         Route::patch('clanci/{article}/objavi', [ArticleController::class, 'publish'])->name('articles.publish');
         Route::patch('clanci/{article}/vrati', [ArticleController::class, 'returnToDraft'])->name('articles.return');
         Route::patch('clanci/{article}/arhiviraj', [ArticleController::class, 'archive'])->name('articles.archive');
+
+        // Sifarnici: obican CRUD, bez posebne stranice za jedan red (show)
+        Route::resource('kategorije', CategoryController::class)->parameters(['kategorije' => 'category'])->names('categories')->except(['show']);
+        Route::resource('tagovi', TagController::class)->parameters(['tagovi' => 'tag'])->names('tags')->except(['show']);
     });
 
     // UC4: moderacija komentara, samo urednik

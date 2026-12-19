@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TagUpdateRequest extends FormRequest
 {
@@ -19,8 +20,9 @@ class TagUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Naziv mora biti jedinstven, ali se ne poredi sa samim redom koji se menja
         return [
-            'name' => ['required', 'string', 'max:100', 'unique:tags,name'],
+            'name' => ['required', 'string', 'max:100', Rule::unique('tags', 'name')->ignore($this->route('tag'))],
         ];
     }
 }

@@ -30,6 +30,14 @@
                             Komentari
                         </x-nav-link>
                     @endcan
+                    @can('publish-articles')
+                        <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
+                            Kategorije
+                        </x-nav-link>
+                        <x-nav-link :href="route('tags.index')" :active="request()->routeIs('tags.*')">
+                            Tagovi
+                        </x-nav-link>
+                    @endcan
                 </div>
 
             </div>
@@ -114,6 +122,14 @@
             @can('moderate-comments')
                 <x-responsive-nav-link :href="route('comments.index')" :active="request()->routeIs('comments.*')">
                     Komentari
+                </x-responsive-nav-link>
+            @endcan
+            @can('publish-articles')
+                <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
+                    Kategorije
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('tags.index')" :active="request()->routeIs('tags.*')">
+                    Tagovi
                 </x-responsive-nav-link>
             @endcan
 

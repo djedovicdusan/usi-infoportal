@@ -13,32 +13,23 @@ class TagController extends Controller
 {
     public function index(Request $request): View
     {
-        $tags = Tag::all();
-
         return view('tag.index', [
-            'tags' => $tags,
+            'tags' => Tag::withCount('articles')->orderBy('name')->paginate(50),
         ]);
     }
 
     public function create(Request $request): View
     {
-        return view('tag.create');
+        return view('tag.create', [
+            'tag' => new Tag,
+        ]);
     }
 
     public function store(TagStoreRequest $request): RedirectResponse
     {
-        $tag = Tag::create($request->validated());
+        Tag::create($request->validated());
 
-        $request->session()->flash('tag.id', $tag->id);
-
-        return redirect()->route('tags.index');
-    }
-
-    public function show(Request $request, Tag $tag): View
-    {
-        return view('tag.show', [
-            'tag' => $tag,
-        ]);
+        return redirect()->route('tags.index')->with('poruka', 'Tag je dodat');
     }
 
     public function edit(Request $request, Tag $tag): View
@@ -52,15 +43,14 @@ class TagController extends Controller
     {
         $tag->update($request->validated());
 
-        $request->session()->flash('tag.id', $tag->id);
-
-        return redirect()->route('tags.index');
+        return redirect()->route('tags.index')->with('poruka', 'Tag je sačuvan');
     }
 
+    // Veze sa clancima (article_tag) brise baza sama: cascade iz migracije
     public function destroy(Request $request, Tag $tag): RedirectResponse
     {
         $tag->delete();
 
-        return redirect()->route('tags.index');
+        return redirect()->route('tags.index')->with('poruka', 'Tag je obrisan');
     }
 }
