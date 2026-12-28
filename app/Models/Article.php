@@ -81,6 +81,14 @@ class Article extends Model
             && $this->category_id !== null;
     }
 
+    // Vreme citanja u minutima: 200 reci u minuti, zaokruzeno navise, najmanje 1
+    public function readingTime(): int
+    {
+        $words = preg_split('/\s+/u', $this->body, -1, PREG_SPLIT_NO_EMPTY);
+
+        return max(1, (int) ceil(count($words) / 200));
+    }
+
     // UC2: objava upisuje status, urednika i datum objave (dijagram sekvenci, poruka 11)
     public function publish(User $editor): void
     {
