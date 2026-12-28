@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Article;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Clanci pamte autora i urednika (strani kljucevi), pa se nalog sa clancima ne brise
+        if (Article::where('author_id', $user->id)->orWhere('editor_id', $user->id)->exists()) {
+            return Redirect::route('profile.edit')->withErrors([
+                'password' => 'Nalog ne može da se obriše, jer postoje članci koje ste napisali ili objavili.',
+            ], 'userDeletion');
+        }
 
         Auth::logout();
 
