@@ -19,17 +19,13 @@ class ArticleUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        // sometimes: proverava se samo polje koje je poslato, pa moze da se menja i samo naslov
         return [
-            'title' => ['required', 'string', 'max:200'],
-            'lead' => ['nullable', 'string'],
-            'body' => ['required', 'string'],
-            'source_url' => ['nullable', 'string'],
-            'status' => ['required', 'in:draft,in_review,published,archived'],
-            'published_at' => ['nullable'],
-            'views' => ['required', 'integer', 'gt:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'author_id' => ['required', 'integer', 'exists:users,id'],
-            'editor_id' => ['nullable', 'integer', 'exists:editors,id'],
+            'title' => ['sometimes', 'required', 'string', 'max:200'],
+            'lead' => ['nullable', 'string', 'max:1000'],
+            'body' => ['sometimes', 'required', 'string'],
+            'source_url' => ['nullable', 'url', 'max:255'],
+            'category_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
         ];
     }
 }
