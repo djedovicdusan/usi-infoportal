@@ -13,19 +13,28 @@ class PortalController extends Controller
     // Naslovna: objavljeni clanci, najnoviji prvi, 10 po strani; ?kategorija= i ?tag= filtriraju listu
     public function index(Request $request): View
     {
+        // integer() uvek vrati broj (0 kad parametra nema), pa ni ?kategorija[]=1 ne obara stranu
+        $category = Category::find($request->integer('kategorija'));
+        $tag = Tag::find($request->integer('tag'));
+
+        // Link na obrisanu kategoriju ili tag: 404, a ne prazna naslovna
+        abort_if($request->filled('kategorija') && ! $category, 404);
+        abort_if($request->filled('tag') && ! $tag, 404);
+
         $articles = Article::with('category')
             ->where('status', 'published')
-            ->when($request->query('kategorija'), fn ($query, $id) => $query->where('category_id', $id))
-            ->when($request->query('tag'), fn ($query, $id) => $query->whereHas('tags', fn ($tags) => $tags->where('tags.id', $id)))
+            ->when($category, fn ($query) => $query->where('category_id', $category->id))
+            ->when($tag, fn ($query) => $query->whereHas('tags', fn ($tags) => $tags->where('tags.id', $tag->id)))
             ->latest('published_at')
+            ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
         return view('portal.index', [
             'articles' => $articles,
             'categories' => Category::orderBy('name')->get(),
-            'category' => Category::find($request->query('kategorija')),
-            'tag' => Tag::find($request->query('tag')),
+            'category' => $category,
+            'tag' => $tag,
         ]);
     }
 
