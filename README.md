@@ -1,58 +1,278 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# InfoPortal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![CI](https://github.com/djedovicdusan/usi-infoportal/actions/workflows/ci.yml/badge.svg)](https://github.com/djedovicdusan/usi-infoportal/actions/workflows/ci.yml)
 
-## About Laravel
+InfoPortal je portal vesti sa uredničkim tokom objave:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **novinar** piše članak, čuva ga kao nacrt i šalje na pregled;
+- **urednik** ga objavljuje ili vraća na doradu, odobrava komentare i uređuje kategorije i tagove;
+- **čitalac** čita objavljene članke i ostavlja komentare.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Objavljeni članci dostupni su i drugim aplikacijama, preko REST API-ja.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Projekat iz predmeta Uvod u softversko inženjerstvo, Računarski fakultet, 2026/2027. godina.
 
-## Learning Laravel
+**Sadržaj:** [Potrebni alati](#potrebni-alati) · [Pokretanje](#pokretanje-windows-i-xampp) · [Docker](#pokretanje-u-docker-u-laravel-sail) · [Demo nalozi](#demo-nalozi) · [Testovi i stil koda](#testovi-i-stil-koda) · [REST API](#rest-api) · [Kako se dodaje izmena](#kako-se-dodaje-izmena) · [Struktura projekta](#struktura-projekta) · [Ako nešto stane](#ako-nešto-stane) · [Licenca](#licenca)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Potrebni alati
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Alat | Verzija | Provera |
+|---|---|---|
+| PHP | 8.2 ili novija | `php -v` |
+| Composer | 2 | `composer -V` |
+| Node.js | 20.19 ili novija iz grane 20, odnosno 22.12 i novije | `node -v` |
+| MySQL ili MariaDB | MySQL 8 ili MariaDB 10.4 (u XAMPP-u) | XAMPP Control Panel |
+| Git | 2.23 ili novija | `git --version` |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Na Windows-u PHP i MariaDB dolaze sa XAMPP-om, a komande se kucaju u **Git Bash-u**.
 
-## Agentic Development
+Glavne zavisnosti: Laravel 12, Laravel Breeze (prijava i registracija), Tailwind CSS i Alpine.js (izgled), Vite (priprema CSS-a i JavaScript-a), PHPUnit 11 (testovi), Laravel Pint (stil koda) i Laravel Blueprint (generisanje koda iz `draft.yaml`). Tačne verzije zaključane su u fajlovima `composer.lock` i `package-lock.json`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Pokretanje (Windows i XAMPP)
+
+1. U XAMPP Control Panel-u, u redu **MySQL**, kliknite **Start**. Apache nije potreban.
+2. Preuzmite projekat:
+
+   ```bash
+   git clone https://github.com/djedovicdusan/usi-infoportal.git
+   cd usi-infoportal
+   ```
+
+3. Instalirajte PHP zavisnosti:
+
+   ```bash
+   composer install
+   ```
+
+4. Napravite `.env` i ključ aplikacije:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   `.env` je već podešen za XAMPP: baza `infoportal` na adresi `127.0.0.1`, korisnik `root` bez lozinke. Ako je na vašem računaru drugačije, promenite redove koji počinju sa `DB_`.
+
+5. Napravite bazu, tabele i početne podatke (80 članaka, 5 korisnika, komentari):
+
+   ```bash
+   php artisan migrate:fresh --seed --force
+   ```
+
+   Zbog opcije `--force` Laravel sam napravi bazu ako ne postoji. Ista komanda kasnije vraća bazu na početne podatke.
+
+6. Pripremite CSS i JavaScript:
+
+   ```bash
+   npm ci
+   npm run build
+   ```
+
+7. Pokrenite aplikaciju i otvorite http://127.0.0.1:8000:
+
+   ```bash
+   php artisan serve
+   ```
+
+**Kraći put:** posle koraka 2 komanda `composer run setup` uradi korake 3–6 odjednom.
+
+**Zaustavljanje:** Ctrl+C u terminalu u kome radi `php artisan serve`, pa **Stop** u redu MySQL u XAMPP-u.
+
+## Pokretanje u Docker-u (Laravel Sail)
+
+Za računar na kome postoji Docker, a nema PHP-a (na primer za razvoj na Mac-u):
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/djedovicdusan/usi-infoportal.git
+cd usi-infoportal
+cp .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+U fajlu `.env` promenite ova četiri reda:
 
-## Contributing
+```
+APP_URL=http://localhost
+DB_HOST=mysql
+DB_USERNAME=sail
+DB_PASSWORD=password
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Zatim:
 
-## Code of Conduct
+```bash
+docker run --rm -v "$(pwd):/var/www/html" -w /var/www/html laravelsail/php84-composer:latest composer install
+./vendor/bin/sail up -d --wait
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate:fresh --seed
+./vendor/bin/sail npm ci
+./vendor/bin/sail npm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Aplikacija je na adresi http://localhost. Zaustavlja se komandom `./vendor/bin/sail stop`. Sve ostale komande iz ovog fajla kucaju se sa `./vendor/bin/sail` ispred, na primer `./vendor/bin/sail artisan test`.
 
-## Security Vulnerabilities
+## Demo nalozi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Lozinka za sve naloge je `password`.
 
-## License
+| Uloga | Email | Ime |
+|---|---|---|
+| Urednik | `jelena@infoportal.test` | Jelena Marković |
+| Novinar | `marko@infoportal.test` | Marko Ilić |
+| Novinar | `milica@infoportal.test` | Milica Nikolić |
+| Čitalac | `ana@infoportal.test` | Ana Petrović |
+| Čitalac | `stefan@infoportal.test` | Stefan Jovanović |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Testovi i stil koda
+
+| Komanda | Šta radi |
+|---|---|
+| `php artisan test` | pokreće sve testove |
+| `php artisan test --testsuite=Unit` | samo unit testove |
+| `php artisan test --filter=PublishArticleTest` | samo testove iz jednog fajla |
+| `php artisan test --filter=test_editor_publishes_article` | samo jedan test |
+| `vendor/bin/pint --test` | proverava stil koda, ništa ne menja |
+| `vendor/bin/pint` | ispravlja stil koda |
+
+Testovi koriste SQLite bazu u memoriji (`phpunit.xml`), pa ne menjaju podatke aplikacije.
+
+GitHub Actions pokreće testove i proveru stila za svaki push, na svim granama, i za svaki pull request (`.github/workflows/ci.yml`).
+
+## REST API
+
+| Metoda i adresa | Namena | Status |
+|---|---|---|
+| `GET /api/articles` | objavljeni članci, najnoviji prvi, 20 po strani (`?page=2`) | 200 |
+| `GET /api/articles/{id}` | jedan članak | 200, 404 |
+| `POST /api/articles` | novi članak, uvek kao nacrt | 201, 422 |
+| `PUT` ili `PATCH /api/articles/{id}` | izmena nacrta ili članka na pregledu | 200, 404, 409, 422 |
+| `DELETE /api/articles/{id}` | brisanje nacrta ili arhiviranog članka | 204, 404, 409 |
+
+- **404:** članak ne postoji.
+- **409:** status članka ne dozvoljava izmenu ili brisanje, na primer članak je objavljen.
+- **422:** podaci nisu ispravni; polje `errors` opisuje grešku za svako polje.
+
+Članak preko API-ja ne može da se objavi, jer objava pripada uredniku. API ne traži prijavu, zato što aplikacija radi samo u lokalnom razvojnom okruženju. Pre javnog postavljanja rute za upis treba zaštititi tokenom (Laravel Sanctum).
+
+Primeri, dok radi `php artisan serve` (u Sail-u bez `:8000`, sa `localhost`):
+
+```bash
+curl -i http://127.0.0.1:8000/api/articles
+curl -i http://127.0.0.1:8000/api/articles/7
+curl -i -X POST http://127.0.0.1:8000/api/articles -H "Content-Type: application/json" -d '{"title":"Novi most na Savi","body":"Radovi traju godinu dana.","category_id":1,"author_id":2}'
+curl -i -X PUT http://127.0.0.1:8000/api/articles/81 -H "Content-Type: application/json" -d '{"title":"Izmenjen naslov"}'
+curl -i -X DELETE http://127.0.0.1:8000/api/articles/81
+```
+
+Broj `81` je `id` iz odgovora na `POST`. Opcija `-i` prikazuje i statusni kod i zaglavlja.
+
+## Kako se dodaje izmena
+
+Izmene se rade na posebnoj grani, a `main` uvek ostaje ispravan.
+
+1. Napravite granu:
+
+   ```bash
+   git switch -c naziv-grane
+   ```
+
+2. Napišite test za novo ponašanje. Komanda pravi fajl `tests/Feature/NazivTest.php`:
+
+   ```bash
+   php artisan make:test NazivTest
+   ```
+
+   ```php
+   <?php
+
+   namespace Tests\Feature;
+
+   use Illuminate\Foundation\Testing\RefreshDatabase;
+   use Tests\TestCase;
+
+   class NazivTest extends TestCase
+   {
+       use RefreshDatabase;
+
+       public function test_index_has_total_header(): void
+       {
+           $response = $this->getJson('/api/articles');
+
+           $response->assertStatus(200);
+           $response->assertHeader('X-Total', '0');
+       }
+   }
+   ```
+
+   `RefreshDatabase` pre testa napravi prazne tabele, zato je ovde ukupan broj članaka 0. Gotovi primeri testova su u fajlovima `tests/Feature/ArticleApiTest.php` (API) i `tests/Feature/PublishArticleTest.php` (prijavljen korisnik i forma).
+
+3. Pokrenite test. Pre izmene koda on ne prolazi, a poruka pokazuje razlog:
+
+   ```bash
+   php artisan test --filter=NazivTest
+   ```
+
+4. Izmenite kod dok test ne prođe. Za ovaj primer, u `app/Http/Controllers/Api/ArticleController.php`:
+
+   ```php
+   public function index(Request $request): JsonResponse
+   {
+       $articles = Article::where('status', 'published')
+           ->latest('published_at')
+           ->latest('id')
+           ->paginate(20);
+
+       return (new ArticleCollection($articles))->response()->header('X-Total', (string) $articles->total());
+   }
+   ```
+
+5. Pokrenite sve testove, sredite stil koda i pošaljite granu:
+
+   ```bash
+   php artisan test
+   vendor/bin/pint
+   git add .
+   git commit -m "Add total header"
+   git push -u origin naziv-grane
+   ```
+
+6. Na kartici **Actions** na GitHub-u proverite da su poslovi „Testovi” i „Provera stila koda (Pint)” zeleni, pa spojite granu u `main`.
+
+Spisak svih ruta sa kontrolerima daje `php artisan route:list --except-vendor`, a samo API ruta `php artisan route:list --path=api`.
+
+## Struktura projekta
+
+| Putanja | Šta sadrži |
+|---|---|
+| `draft.yaml` | Blueprint specifikacija modela i kontrolera |
+| `routes/web.php`, `routes/api.php` | rute portala i redakcije, rute API-ja |
+| `app/Http/Controllers` | `PortalController` (javni deo), `ArticleController`, `CommentController`, `CategoryController`, `TagController` (redakcija), `Api/ArticleController` (API) |
+| `app/Http/Requests` | pravila validacije |
+| `app/Http/Resources/Api` | oblik JSON odgovora |
+| `app/Models` | `User`, `Article`, `Category`, `Tag`, `Comment` |
+| `app/Providers/AppServiceProvider.php` | dozvole po ulogama (Gate) |
+| `database/migrations`, `database/seeders`, `database/factories` | tabele, početni podaci i podaci za testove |
+| `resources/views` | Blade šabloni |
+| `lang/sr`, `lang/sr.json` | poruke na srpskom |
+| `tests/Unit`, `tests/Feature` | automatizovani testovi |
+| `.github/workflows/ci.yml` | GitHub Actions |
+
+## Ako nešto stane
+
+| Poruka | Rešenje |
+|---|---|
+| `SQLSTATE[HY000] [2002]` | MySQL nije pokrenut: **Start** u XAMPP Control Panel-u |
+| `Access denied for user` | u `.env` promenite `DB_USERNAME` i `DB_PASSWORD` |
+| `The zip extension and unzip/7z commands are both missing` | komandu pokrenite u Git Bash-u, a ne u PowerShell-u |
+| `Vite manifest not found` | nedostaje `npm run build` |
+| `npm ci` prijavi grešku | `npm install`, a zatim `git checkout package-lock.json` da se ne pošalje izmena tog fajla |
+| `No application encryption key has been specified` | nedostaje `php artisan key:generate` |
+| `could not find driver` (pri testovima) | u `php.ini` obrišite `;` ispred `extension=pdo_sqlite` |
+| `Address already in use` | port 8000 je zauzet: `php artisan serve --port=8001` |
+
+## Podaci
+
+Naslovi, uvodi, kategorije, tagovi i linkovi 80 članaka preuzeti su sa portala [n1info.rs](https://n1info.rs) i služe samo kao primer podataka. Pun tekst se ne čuva, već umesto njega stoji link do originala. InfoPortal nije povezan sa portalom N1.
+
+## Licenca
+
+Izvorni kod je pod [MIT licencom](LICENSE).
