@@ -13,6 +13,7 @@ Ovde su primeri. Za svaki je dat test, poruka koju test daje pre izmene i sama i
 | [5. Filter liste](#5-filter-liste) | `Api/ArticleController.php` |
 | [6. Pravilo validacije](#6-pravilo-validacije) | `app/Http/Requests/Api/ArticleStoreRequest.php` |
 | [7. Izmena na stranici](#7-izmena-na-stranici) | `resources/views` |
+| [8. Metoda modela i unit test](#8-metoda-modela-i-unit-test) | `app/Models/Article.php` |
 | [Provere i podaci u testovima](#provere-i-podaci-u-testovima) | `tests/Feature` |
 
 Test pravi komanda `php artisan make:test NazivTest`. Na početak klase ide `use RefreshDatabase;`, a na vrh fajla modeli koji se koriste:
@@ -81,7 +82,7 @@ public function show(Request $request, Article $article): JsonResponse
 }
 ```
 
-`response()` pretvara resurs u HTTP odgovor, pa se menja i povratni tip u `JsonResponse`. Ako tip ostane `ArticleResource`, odgovor je 500. Vrednost zaglavlja mora biti tekst, pa se broj piše kao `(string) $broj`.
+`response()` pretvara resurs u HTTP odgovor, pa se menja i povratni tip u `JsonResponse`. Ako tip ostane `ArticleResource`, odgovor je 500. Zaglavlje je uvek tekst, pa se broj pretvara: `(string) $broj`.
 
 ## 3. Novo polje u JSON odgovoru
 
@@ -242,6 +243,42 @@ Izmena u `resources/views/article/review.blade.php`, iznad reda `@if ($articles-
 ```
 
 `$articles` šalje metoda `review` u `ArticleController`. Naziv stranice i podaci za nju su u pozivu `view('article.review', [...])`.
+
+## 8. Metoda modela i unit test
+
+Unit test proverava samo jednu klasu, bez baze i bez HTTP zahteva. Pravi ga komanda `php artisan make:test NazivTest --unit`.
+
+Test, ceo fajl `tests/Unit/NazivTest.php`:
+
+```php
+<?php
+
+namespace Tests\Unit;
+
+use App\Models\Article;
+use PHPUnit\Framework\TestCase;
+
+class NazivTest extends TestCase
+{
+    public function test_article_knows_if_it_is_published(): void
+    {
+        $this->assertTrue((new Article(['status' => 'published']))->isPublished());
+        $this->assertFalse((new Article(['status' => 'draft']))->isPublished());
+    }
+}
+```
+
+Pre izmene: `Call to a member function connection() on null`. Metoda `isPublished` još ne postoji, pa Eloquent poziv prosleđuje upitu nad bazom, a unit test nema bazu.
+
+Izmena, nova metoda u `app/Models/Article.php`:
+
+```php
+// Objavljen clanak vide svi posetioci portala
+public function isPublished(): bool
+{
+    return $this->status === 'published';
+}
+```
 
 ## Provere i podaci u testovima
 
