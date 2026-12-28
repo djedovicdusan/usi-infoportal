@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -77,6 +78,18 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    // Clanak pamti autora, pa se nalog novinara koji ima clanke ne brise
+    public function test_author_with_articles_cannot_delete_account(): void
+    {
+        $article = Article::factory()->create();
+
+        $response = $this->actingAs($article->author)->delete('/profile', ['password' => 'password']);
+
+        $response->assertRedirect('/profile');
+        $response->assertSessionHasErrorsIn('userDeletion', 'password');
+        $this->assertDatabaseHas('users', ['id' => $article->author_id]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
