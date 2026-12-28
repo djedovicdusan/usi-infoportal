@@ -5,6 +5,7 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+/.blueprint
 /.codex
 /.cursor/
 /.idea
