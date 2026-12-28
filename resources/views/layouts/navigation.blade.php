@@ -110,7 +110,7 @@
                 Naslovna
             </x-responsive-nav-link>
             @can('write-articles')
-                <x-responsive-nav-link :href="route('articles.index')" :active="request()->routeIs('articles.index')">
+                <x-responsive-nav-link :href="route('articles.index')" :active="request()->routeIs('articles.index', 'articles.create', 'articles.edit', 'articles.show')">
                     @can('publish-articles') Članci @else Moji članci @endcan
                 </x-responsive-nav-link>
             @endcan

@@ -6,6 +6,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TagController;
+use App\Models\Article;
 use Illuminate\Support\Facades\Route;
 
 // Javni deo: naslovna i stranica clanka (vide ih i gosti)
@@ -28,6 +29,9 @@ Route::middleware('auth')->group(function () {
 
     // UC3: komentar pise svaki prijavljen korisnik
     Route::post('/clanci/{article}/komentari', [CommentController::class, 'store'])->name('comments.store');
+
+    // UC3, alternativni tok: link „Prijava” ispod komentara; gost ide na prijavu, pa nazad na formu za komentar
+    Route::get('/clanci/{article}/komentarisi', fn (Article $article) => redirect()->route('portal.show', $article)->withFragment('komentari'))->name('comments.create');
 });
 
 // Redakcija: adrese su na srpskom, a imena ruta i parametri na engleskom (articles.index, {article})
