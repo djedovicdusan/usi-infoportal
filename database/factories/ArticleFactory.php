@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ArticleFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * Define the model's default state: nacrt, bez urednika i datuma objave.
      */
     public function definition(): array
     {
@@ -17,13 +17,23 @@ class ArticleFactory extends Factory
             'title' => fake()->sentence(4),
             'lead' => fake()->text(),
             'body' => fake()->text(),
-            'source_url' => fake()->word(),
-            'status' => fake()->randomElement(['draft', 'in_review', 'published', 'archived']),
-            'published_at' => fake()->dateTime(),
-            'views' => fake()->randomNumber(),
+            'source_url' => fake()->url(),
+            'status' => 'draft',
+            'published_at' => null,
+            'views' => 0,
             'category_id' => Category::factory(),
-            'author_id' => User::factory(),
-            'editor_id' => User::factory(),
+            'author_id' => User::factory()->state(['role' => 'journalist']),
+            'editor_id' => null,
         ];
+    }
+
+    // Objavljen clanak ima urednika i datum objave: Article::factory()->published()->create()
+    public function published(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'published',
+            'published_at' => now(),
+            'editor_id' => User::factory()->state(['role' => 'editor']),
+        ]);
     }
 }
