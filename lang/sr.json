@@ -2,5 +2,7 @@
     "Showing": "Prikazano",
     "to": "–",
     "of": "od",
-    "results": "rezultata"
+    "results": "rezultata",
+    "(and :count more error)": "(još grešaka: :count)",
+    "(and :count more errors)": "(još grešaka: :count)"
 }

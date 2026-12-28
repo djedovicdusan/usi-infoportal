@@ -15,6 +15,7 @@
                     <span>{{ $article->published_at?->format('d.m.Y. H:i') }}</span>
                     <span>Autor: {{ $article->author->name }}</span>
                     <span>Pregleda: {{ $article->views }}</span>
+                    <span>Čitanje: {{ $article->readingTime() }} min</span>
                 </div>
 
                 <p class="text-lg font-medium text-gray-900">{{ $article->lead }}</p>

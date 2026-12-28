@@ -21,6 +21,7 @@ class ArticleResource extends JsonResource
             'status' => $this->status,
             'published_at' => $this->published_at,
             'views' => $this->views,
+            'reading_time' => $this->readingTime(),
             'category_id' => $this->category_id,
             'author_id' => $this->author_id,
             'editor_id' => $this->editor_id,
