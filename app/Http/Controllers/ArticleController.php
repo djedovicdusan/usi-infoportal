@@ -20,7 +20,8 @@ class ArticleController extends Controller
         $query = $request->user()->can('publish-articles') ? Article::query() : $request->user()->articles();
 
         return view('article.index', [
-            'articles' => $query->with(['category', 'author'])->latest()->paginate(20),
+            // Clanci iz seedera imaju isto vreme upisa, pa id odredjuje redosled medju njima
+            'articles' => $query->with(['category', 'author'])->latest()->latest('id')->paginate(20),
         ]);
     }
 

@@ -42,7 +42,7 @@
             </article>
 
             {{-- UC3: odobreni komentari i forma za novi komentar --}}
-            <section class="p-6 bg-white shadow sm:rounded-lg space-y-4">
+            <section id="komentari" class="p-6 bg-white shadow sm:rounded-lg space-y-4">
                 <h3 class="text-lg font-semibold text-gray-900">Komentari ({{ $comments->count() }})</h3>
 
                 @forelse ($comments as $comment)
@@ -66,7 +66,7 @@
                     {{-- UC3, alternativni tok: gost umesto forme vidi poruku i link za prijavu --}}
                     <p class="border-t border-gray-100 pt-4 text-gray-700">
                         Prijavite se da biste komentarisali.
-                        <a href="{{ route('login') }}" class="text-indigo-600 hover:underline">Prijava</a>
+                        <a href="{{ route('comments.create', $article) }}" class="text-indigo-600 hover:underline">Prijava</a>
                     </p>
                 @endauth
             </section>
