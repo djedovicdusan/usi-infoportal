@@ -12,6 +12,10 @@ return [
     'string' => ':Attribute mora biti tekst.',
     'integer' => ':Attribute mora biti ceo broj.',
     'url' => ':Attribute mora biti ispravna adresa.',
+    'email' => ':Attribute mora biti ispravna email adresa.',
+    'lowercase' => ':Attribute mora biti napisan malim slovima.',
+    'confirmed' => 'Potvrda se ne poklapa sa poljem :attribute.',
+    'current_password' => 'Lozinka nije tačna.',
     'exists' => ':Attribute ne postoji.',
     'unique' => ':Attribute već postoji.',
 
@@ -32,6 +36,9 @@ return [
         'tags.*' => 'tag',
         'source_url' => 'link ka izvoru',
         'name' => 'naziv',
+        'email' => 'email',
+        'password' => 'lozinka',
+        'current_password' => 'trenutna lozinka',
         'description' => 'opis',
     ],
 ];
