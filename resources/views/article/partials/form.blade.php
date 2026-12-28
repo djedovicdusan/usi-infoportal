@@ -32,7 +32,8 @@
 {{-- Tagovi su polja za cekiranje; forma salje niz tags[] sa id-jevima cekiranih --}}
 <div>
     <x-input-label value="Tagovi" />
-    @php($izabrani = old('tags', $article->tags->pluck('id')->all()))
+    {{-- Posle greske vazi ono sto je poslato, i kad nista nije cekirano; inace tagovi iz baze --}}
+    @php($izabrani = session()->hasOldInput() ? old('tags', []) : $article->tags->pluck('id')->all())
     <div class="mt-1 h-48 overflow-y-auto border border-gray-300 rounded-md p-3 grid grid-cols-2 sm:grid-cols-3 gap-1">
         @foreach ($tags as $tag)
             <label class="flex items-center gap-2 text-sm text-gray-700">
@@ -42,6 +43,8 @@
         @endforeach
     </div>
     <x-input-error :messages="$errors->get('tags')" class="mt-2" />
+    {{-- Greska za jedan tag ima kljuc tags.0, tags.1 itd, pa je hvata zvezdica --}}
+    <x-input-error :messages="$errors->first('tags.*')" class="mt-2" />
 </div>
 
 <div>

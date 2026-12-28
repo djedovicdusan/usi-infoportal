@@ -34,7 +34,8 @@ class PortalController extends Controller
     {
         abort_unless($article->status === 'published', 404);
 
-        $article->increment('views');
+        // Citanje nije izmena: broj pregleda raste, a updated_at („Izmenjen”) ostaje isti
+        Article::withoutTimestamps(fn () => $article->increment('views'));
 
         return view('portal.show', [
             'article' => $article->load(['category', 'author', 'tags']),

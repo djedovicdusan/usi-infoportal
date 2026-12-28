@@ -69,7 +69,12 @@ class ArticleController extends Controller
         Gate::authorize('update-article', $article);
 
         $article->update($request->safe()->except('tags'));
-        $article->tags()->sync($request->validated('tags', []));
+        $promene = $article->tags()->sync($request->validated('tags', []));
+
+        // Tagovi su u drugoj tabeli, pa update() ne vidi njihovu promenu: updated_at osvezavamo rucno
+        if ($promene['attached'] || $promene['detached']) {
+            $article->touch();
+        }
 
         return redirect()->route('articles.show', $article)->with('poruka', 'Članak je sačuvan');
     }
